@@ -39,3 +39,6 @@ Open **Tasks → ⚙ Settings → Alarm health check**. It shows how many alarms
 - Data is stored on the phone (localStorage). Uninstalling the app erases it.
 - Reminders are re-scheduled for the next 60 days whenever you change anything.
 - Some phones (Xiaomi, Oppo, Vivo, Samsung) kill background apps: set Task Planner to "No restrictions" in battery settings so alarms are reliable.
+
+## Alarm popup
+When an alarm rings, a small popup shows today's alarms with the ringing one highlighted. **Will do it** marks the task done, **Not now** marks it not done; either one stops the sound. **Silence only** just stops the sound. When the phone is locked the popup opens over the lock screen (Android may ask you to allow "full-screen notifications" — see Settings → Alarm health check).

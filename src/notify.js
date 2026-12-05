@@ -58,6 +58,8 @@ export async function scheduleAll(state) {
         title: it.task.title,
         body: `${fromMin(it.slot.start)}–${fromMin(it.slot.end)}${it.task.goal ? ' · ' + it.task.goal : ''}`,
         path: snd ? snd.path : '',
+        taskId: it.task.id,
+        date: d,
       });
     }
   }

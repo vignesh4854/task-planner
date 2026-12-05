@@ -150,6 +150,7 @@ export default function Settings({ onClose }) {
                 onAction={async () => { const { getState } = await import('../store'); await scheduleAll(getState()); refresh(); }}
               />
               <Row ok={st.notifications} title="Notifications" text={st.notifications ? 'Allowed' : 'Blocked — the alarm screen and Stop button cannot show.'} action={st.notifications ? null : 'Allow'} onAction={() => AlarmSound.openAppSettings()} />
+              <Row ok={st.fullScreen !== false} title="Alarm popup over lock screen" text={st.fullScreen !== false ? 'Allowed' : 'Not allowed — the popup will only show as a banner when the phone is locked.'} action={st.fullScreen !== false ? null : 'Allow'} onAction={() => AlarmSound.openFullScreenSettings()} />
               <Row ok={st.battery} title="Battery restriction" text={st.battery ? 'Not restricted' : 'Android may stop the app and cancel alarms when it is closed.'} action={st.battery ? null : 'Fix'} onAction={() => AlarmSound.requestBattery()} />
               <Row
                 ok={aggressive ? null : true}
@@ -183,7 +184,7 @@ export default function Settings({ onClose }) {
           <button className="btn" onClick={test}>Test in 10 s</button>
           <button className="btn ghost-b" onClick={ringNow}>Ring now</button>
         </div>
-        <p className="muted sm">Alarms loop until you tap Stop — on the alarm screen or on the notification.</p>
+        <p className="muted sm">Alarms loop until you answer the popup (Will do it / Not now) or tap Silence.</p>
       </section>
     </Sheet>
   );

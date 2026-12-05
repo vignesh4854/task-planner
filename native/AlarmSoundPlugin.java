@@ -3,6 +3,8 @@ package com.taskplanner.app;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
+import android.app.KeyguardManager;
+import android.app.NotificationManager;
 import android.content.ComponentName;
 import android.content.pm.PackageManager;
 import android.media.MediaPlayer;
@@ -80,6 +82,12 @@ public class AlarmSoundPlugin extends Plugin {
         r.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
         r.put("manufacturer", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER);
         r.put("sdk", Build.VERSION.SDK_INT);
+        boolean fs = true;
+        if (Build.VERSION.SDK_INT >= 34) {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            fs = nm != null && nm.canUseFullScreenIntent();
+        }
+        r.put("fullScreen", fs);
         JSONArray list = AlarmScheduler.load(c);
         long nextAt = 0;
         String nextTitle = "";
@@ -173,6 +181,8 @@ public class AlarmSoundPlugin extends Plugin {
             o.put("title", call.getString("title", "Test alarm"));
             o.put("body", call.getString("body", ""));
             o.put("path", call.getString("path", ""));
+            o.put("taskId", call.getString("taskId", ""));
+            o.put("date", call.getString("date", ""));
             AlarmScheduler.addOne(getContext(), o);
             call.resolve();
         } catch (Exception e) {
@@ -180,19 +190,79 @@ public class AlarmSoundPlugin extends Plugin {
         }
     }
 
+    private boolean isLocked() {
+        KeyguardManager km = (KeyguardManager) getContext().getSystemService(Context.KEYGUARD_SERVICE);
+        return km != null && km.isKeyguardLocked();
+    }
+
+    /** Alarms ringing right now (for the popup) and whether the phone is locked. */
     @PluginMethod
     public void getRinging(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("ringing", AlarmService.ringing);
-        r.put("title", AlarmService.ringTitle);
-        r.put("body", AlarmService.ringBody);
+        JSArray items = new JSArray();
+        for (String[] a : AlarmService.snapshot()) {
+            JSObject o = new JSObject();
+            o.put("taskId", a[0]);
+            o.put("date", a[1]);
+            o.put("title", a[2]);
+            o.put("body", a[3]);
+            items.put(o);
+        }
+        r.put("ringing", AlarmService.isRinging());
+        r.put("items", items);
+        r.put("locked", isLocked());
         call.resolve(r);
+    }
+
+    /** The user answered one alarm in the popup: stop its ringing; silence everything when none are left. */
+    @PluginMethod
+    public void resolveAlarm(PluginCall call) {
+        int left = AlarmService.removeActive(call.getString("taskId", ""), call.getString("date", ""));
+        if (left == 0) {
+            Context c = getContext();
+            Intent i = new Intent(c, AlarmService.class);
+            i.setAction(AlarmService.ACTION_STOP);
+            try {
+                c.startService(i);
+            } catch (Exception ignored) {
+            }
+        }
+        JSObject r = new JSObject();
+        r.put("left", left);
+        call.resolve(r);
+    }
+
+    /** After answering over the lock screen: send the app away so the phone goes back to its lock screen. */
+    @PluginMethod
+    public void finishAlarm(PluginCall call) {
+        try {
+            if (isLocked() && getActivity() != null) getActivity().moveTaskToBack(true);
+        } catch (Exception ignored) {
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openFullScreenSettings(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                Intent i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+                i.setData(Uri.parse("package:" + getContext().getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+            } else {
+                openAppDetails();
+            }
+        } catch (Exception e) {
+            openAppDetails();
+        }
+        call.resolve();
     }
 
     @PluginMethod
     public void stopAlarm(PluginCall call) {
         Context c = getContext();
-        if (AlarmService.ringing) {
+        if (AlarmService.isRinging()) {
             Intent i = new Intent(c, AlarmService.class);
             i.setAction(AlarmService.ACTION_STOP);
             c.startService(i);
@@ -208,6 +278,8 @@ public class AlarmSoundPlugin extends Plugin {
         i.putExtra("title", call.getString("title", "Test alarm"));
         i.putExtra("body", call.getString("body", ""));
         i.putExtra("path", call.getString("path", ""));
+        i.putExtra("taskId", call.getString("taskId", ""));
+        i.putExtra("date", call.getString("date", ""));
         androidx.core.content.ContextCompat.startForegroundService(c, i);
         call.resolve();
     }

@@ -30,12 +30,14 @@ final class AlarmScheduler {
         ed.apply();
     }
 
-    private static PendingIntent operation(Context c, int id, String title, String body, String path) {
+    private static PendingIntent operation(Context c, int id, String title, String body, String path, String taskId, String date) {
         Intent i = new Intent(c, AlarmReceiver.class);
         i.putExtra("id", id);
         i.putExtra("title", title);
         i.putExtra("body", body);
         i.putExtra("path", path);
+        i.putExtra("taskId", taskId);
+        i.putExtra("date", date);
         return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -44,7 +46,7 @@ final class AlarmScheduler {
             AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
             int id = o.getInt("id");
             long at = o.getLong("at");
-            PendingIntent op = operation(c, id, o.optString("title"), o.optString("body"), o.optString("path"));
+            PendingIntent op = operation(c, id, o.optString("title"), o.optString("body"), o.optString("path"), o.optString("taskId"), o.optString("date"));
             Intent launch = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             PendingIntent show = null;
             if (launch != null) {
@@ -61,7 +63,7 @@ final class AlarmScheduler {
         for (int k = 0; k < old.length(); k++) {
             try {
                 JSONObject o = old.getJSONObject(k);
-                am.cancel(operation(c, o.getInt("id"), "", "", ""));
+                am.cancel(operation(c, o.getInt("id"), "", "", "", "", ""));
             } catch (Exception ignored) {
             }
         }

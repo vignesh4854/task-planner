@@ -27,6 +27,8 @@ public class AlarmReceiver extends BroadcastReceiver {
         svc.putExtra("title", title);
         svc.putExtra("body", body);
         svc.putExtra("path", intent.getStringExtra("path"));
+        svc.putExtra("taskId", intent.getStringExtra("taskId"));
+        svc.putExtra("date", intent.getStringExtra("date"));
         try {
             ContextCompat.startForegroundService(context, svc);
         } catch (Exception e) {

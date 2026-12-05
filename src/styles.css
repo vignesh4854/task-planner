@@ -212,3 +212,16 @@ body{background:var(--bg)}
 .sq.no{background:rgba(229,72,77,.15);border-color:var(--bad)}
 .mini-strip i.cheat{background:var(--cheat);opacity:.8}
 .kpi.cheatk big{color:var(--cheat)}
+
+/* alarm popup */
+.alarm-pop{background:var(--card);border-radius:20px;padding:18px;width:88%;max-width:380px;max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.alarm-head{font-size:16px}
+.alarm-now{border:2px solid var(--pri);background:var(--soft);border-radius:14px;padding:12px;text-align:center}
+.alarm-now h2{margin:0 0 2px}.alarm-now p{margin:0 0 10px;opacity:.75}
+.alarm-btns{display:flex;gap:8px}
+.alarm-list{display:flex;flex-direction:column;gap:4px}
+.alarm-row{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;font-size:14px}
+.alarm-row .t{opacity:.6;font-variant-numeric:tabular-nums}.alarm-row .n{flex:1}
+.alarm-row.now{background:var(--soft);font-weight:700;outline:2px solid var(--pri)}
+.alarm-row.dn .n{text-decoration:line-through;opacity:.5}
+.linkbtn{background:none;border:0;color:var(--pri);text-decoration:underline;padding:8px;margin-top:4px;font-size:13px}
