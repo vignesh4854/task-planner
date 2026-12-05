@@ -36,7 +36,7 @@ public class MainActivity extends BridgeActivity {
 
     /** Back to normal: the app must not stay visible over the lock screen afterwards. */
     @Override
-    protected void onStop() {
+    public void onStop() {
         super.onStop();
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(false);
